@@ -1,0 +1,17 @@
+{
+  "currency": "INR",
+  "note": "Illustrative planning assumptions, not payroll data. Replace with CEO-approved averages.",
+  "assumed_cost_per_head": {
+    "Engineering": 2800000,
+    "Sales": 1600000,
+    "Support": 800000,
+    "Operations": 900000,
+    "Marketing": 1400000,
+    "Finance": 1500000
+  },
+  "hiring_one_time_pct": 0.20,
+  "exit_one_time_pct": 0.30,
+  "ramp_up_months": 3,
+  "ramp_up_productivity_loss_pct": 0.50,
+  "horizon_months": 6
+}

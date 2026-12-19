@@ -1,0 +1,1 @@
+Run from `workforce-compass/frontend/` with backend (`127.0.0.1:8000`) and production frontend (`127.0.0.1:3000`) running: `node scripts/qa/rbac-check.mjs && node scripts/qa/tooltip-check.mjs && node scripts/qa/shots.mjs`.

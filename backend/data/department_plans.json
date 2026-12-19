@@ -1,0 +1,56 @@
+[
+  {
+    "department": "Engineering",
+    "required": 50,
+    "current": 47,
+    "expected_exits": 2,
+    "confirmed_incoming": 1,
+    "approved_transfers": 0,
+    "last_quarter_status": "AMBER"
+  },
+  {
+    "department": "Sales",
+    "required": 210,
+    "current": 210,
+    "expected_exits": 4,
+    "confirmed_incoming": 3,
+    "approved_transfers": 0,
+    "last_quarter_status": "GREEN"
+  },
+  {
+    "department": "Support",
+    "required": 233,
+    "current": 233,
+    "expected_exits": 5,
+    "confirmed_incoming": 3,
+    "approved_transfers": 0,
+    "last_quarter_status": "AMBER"
+  },
+  {
+    "department": "Operations",
+    "required": 380,
+    "current": 380,
+    "expected_exits": 3,
+    "confirmed_incoming": 3,
+    "approved_transfers": 0,
+    "last_quarter_status": "GREEN"
+  },
+  {
+    "department": "Marketing",
+    "required": 75,
+    "current": 75,
+    "expected_exits": 1,
+    "confirmed_incoming": 1,
+    "approved_transfers": 0,
+    "last_quarter_status": "GREEN"
+  },
+  {
+    "department": "Finance",
+    "required": 55,
+    "current": 55,
+    "expected_exits": 0,
+    "confirmed_incoming": 0,
+    "approved_transfers": 0,
+    "last_quarter_status": "GREEN"
+  }
+]

@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.*.local
+.venv/
+backend/.venv/
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+__pycache__/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+*.pyc
+frontend/screenshots/
+.DS_Store
