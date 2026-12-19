@@ -78,6 +78,7 @@ export default function ReviewValidation({
   const [selectedFlagId, setSelectedFlagId] = useState<string>(
     dashboard.review_queue[0]?.id ?? ""
   );
+  const inspectorRef = useRef<HTMLDivElement | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [highlightedAuditId, setHighlightedAuditId] = useState<string | null>(
     null
@@ -257,7 +258,17 @@ export default function ReviewValidation({
                     <button
                       key={flag.id}
                       type="button"
-                      onClick={() => setSelectedFlagId(flag.id)}
+                      onClick={() => {
+                        setSelectedFlagId(flag.id);
+                        if (typeof window !== "undefined" && window.innerWidth < 768) {
+                          setTimeout(() => {
+                            inspectorRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          }, 50);
+                        }
+                      }}
                       className={`w-full p-4 text-left transition-colors cursor-pointer ${
                         isSelected
                           ? "border-l-4 border-l-brand bg-brand-soft"
@@ -269,7 +280,7 @@ export default function ReviewValidation({
                           {flag.id} · {flag.department}
                         </span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full border px-2 py-0.5 text-[10px] max-lg:text-[11px] font-bold ${
                             flag.status === "OPEN"
                               ? "border-attention-border bg-attention-bg text-attention-fg"
                               : "border-healthy-border bg-healthy-bg text-healthy-fg"
@@ -284,7 +295,7 @@ export default function ReviewValidation({
                           {formatFlagType(flag.flag_type)}
                         </span>
                         <span
-                          className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${sevClass}`}
+                          className={`rounded-md border px-2 py-0.5 text-[10px] max-lg:text-[11px] font-bold uppercase ${sevClass}`}
                         >
                           {flag.severity}
                         </span>
@@ -301,7 +312,7 @@ export default function ReviewValidation({
           </Panel>
 
           {/* Right 7 Cols: Inspector + Data Validation Checks */}
-          <div className="space-y-6 xl:col-span-7">
+          <div ref={inspectorRef} className="space-y-6 xl:col-span-7">
             {selectedFlag && (
               <Panel className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
@@ -383,7 +394,7 @@ export default function ReviewValidation({
                         type="button"
                         disabled={role !== "HR_REVIEWER" || isMutating}
                         onClick={() => void handleResolve(selectedFlag)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 max-md:w-full max-md:justify-center max-lg:min-h-[44px] text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>

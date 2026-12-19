@@ -200,3 +200,25 @@ input[type="range"] {
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  button,
+  a,
+  [role="button"],
+  [role="switch"] {
+    touch-action: manipulation;
+  }
+}

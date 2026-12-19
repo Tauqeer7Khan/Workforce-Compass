@@ -100,7 +100,7 @@ export default function DeptIntelligence({
   return (
     <div className="space-y-6">
       {/* 1. Toolbar Panel: Department Selector Pills */}
-      <Panel className="flex flex-wrap items-center gap-2 p-4">
+      <Panel className="flex flex-wrap max-md:flex-nowrap max-md:overflow-x-auto max-md:snap-x items-center gap-2 p-4">
         {departments.map((d) => {
           const active = d.department === dept.department;
           return (
@@ -108,7 +108,7 @@ export default function DeptIntelligence({
               key={d.department}
               type="button"
               onClick={() => onSelectDept(d.department)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 max-md:shrink-0 max-md:snap-start max-md:min-h-[44px] text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 active
                   ? "bg-orange-600 text-white shadow-sm"
                   : "bg-surface-2 text-body hover:bg-line hover:text-ink"
@@ -280,7 +280,7 @@ export default function DeptIntelligence({
               <div className="mb-2 text-xs font-bold text-ink">
                 Planned exit rate (rule-based)
               </div>
-              <div className="h-[230px] w-full">
+              <div className="h-[230px] max-sm:h-[190px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     layout="vertical"
@@ -341,7 +341,7 @@ export default function DeptIntelligence({
                 </span>
                 <ModelTag />
               </div>
-              <div className="h-[230px] w-full">
+              <div className="h-[230px] max-sm:h-[190px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     layout="vertical"

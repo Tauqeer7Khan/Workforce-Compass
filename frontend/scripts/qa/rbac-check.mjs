@@ -204,6 +204,32 @@ async function run() {
       });
     }
 
+    if (isDisabled) {
+      const apiRes = await fetch("http://127.0.0.1:8000/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: "How is Sales performing?",
+          role: "ENG_DEPT_HEAD",
+          use_ai: true,
+        }),
+      });
+      const apiJson = await apiRes.json();
+      const ans = apiJson.answer || "";
+      const hasRefusal = ans.includes(
+        "Outside your current Engineering Department Head access scope"
+      );
+      const apiHits = findHits(ans);
+      const pass = apiRes.ok && hasRefusal && apiHits.length === 0;
+      results.push({
+        check: 'Ask API (AI Mode / rbac-guard): "How is Sales performing?"',
+        pass,
+        detail: pass
+          ? "Refused cleanly, 0 leaks in answer"
+          : `status=${apiRes.status}, hasRefusal=${hasRefusal}, leaks=${apiHits.join(",")}`,
+      });
+    }
+
     await context.close();
   } finally {
     await browser.close();

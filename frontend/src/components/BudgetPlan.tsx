@@ -185,13 +185,21 @@ export default function BudgetPlan({
         exits
       );
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const isIosSafari =
+        typeof navigator !== "undefined" &&
+        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+        !/CriOS|FxiOS/.test(navigator.userAgent);
+      if (isIosSafari) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
       showToast(`Downloaded ${filename}`, "success");
     } catch (err) {
       const msg =
@@ -219,7 +227,7 @@ export default function BudgetPlan({
           type="button"
           disabled={downloadingPdf}
           onClick={() => void handleDownloadPdf()}
-          className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 max-lg:min-h-[44px] text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-40 cursor-pointer"
         >
           {downloadingPdf ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -285,7 +293,48 @@ export default function BudgetPlan({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (< md) */}
+        <div className="space-y-3 p-4 md:hidden">
+          {departments.map((dept) => {
+            const isSelected = dept.department === selectedDept.department;
+            return (
+              <button
+                key={`mob-bgt-${dept.department}`}
+                type="button"
+                onClick={() => onSelectDept(dept.department)}
+                className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                  isSelected
+                    ? "border-brand-line bg-brand-soft"
+                    : "border-line bg-surface-2"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-ink">{dept.department}</span>
+                  <StatusBadge status={dept.overall_status} />
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <div className="text-[11px] text-muted">Plan 6m</div>
+                    <div className="font-semibold text-ink">{formatInr(dept.plan_6m)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted">Close gap ({dept.hiring_gap > 0 ? `+${dept.hiring_gap}` : "0"})</div>
+                    <div className="font-semibold text-brand-strong">{formatInr(dept.gap_close_total_6m)}</div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+          <div className="rounded-xl border border-line bg-surface-2 p-3.5 text-xs">
+            <div className="font-bold text-ink">Total ({departments.length} {departments.length === 1 ? "dept" : "depts"})</div>
+            <div className="mt-1 flex justify-between text-body">
+              <span>Plan 6m: <strong>{formatInr(summary.plan_6m)}</strong></span>
+              <span>Fully staffed: <strong>{formatInr(summary.fully_staffed_6m)}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead className="border-b border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
               <tr>
@@ -406,7 +455,7 @@ export default function BudgetPlan({
                 setHires(0);
                 setExits(1);
               }}
-              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
+              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 max-lg:min-h-[44px] text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
             >
               Remove 1
             </button>
@@ -416,7 +465,7 @@ export default function BudgetPlan({
                 setHires(2);
                 setExits(0);
               }}
-              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
+              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 max-lg:min-h-[44px] text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
             >
               Hire 2
             </button>
@@ -426,7 +475,7 @@ export default function BudgetPlan({
                 setHires(2);
                 setExits(1);
               }}
-              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
+              className="rounded-xl border border-line bg-surface-2 px-3 py-1.5 max-lg:min-h-[44px] text-xs font-semibold text-body transition hover:border-brand-line hover:text-brand-strong cursor-pointer"
             >
               Replace 1 with 2
             </button>
@@ -436,7 +485,7 @@ export default function BudgetPlan({
                 setHires(0);
                 setExits(0);
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:text-ink cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 max-lg:min-h-[44px] text-xs font-semibold text-muted transition hover:text-ink cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -459,7 +508,7 @@ export default function BudgetPlan({
                 aria-label="Decrease hires"
                 disabled={hires <= 0}
                 onClick={() => setHires((v) => Math.max(0, v - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
+                className="flex h-8 w-8 max-lg:h-11 max-lg:w-11 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -471,7 +520,7 @@ export default function BudgetPlan({
                 aria-label="Increase hires"
                 disabled={hires >= 10}
                 onClick={() => setHires((v) => Math.min(10, v + 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
+                className="flex h-8 w-8 max-lg:h-11 max-lg:w-11 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -491,7 +540,7 @@ export default function BudgetPlan({
                 aria-label="Decrease exits"
                 disabled={exits <= 0}
                 onClick={() => setExits((v) => Math.max(0, v - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
+                className="flex h-8 w-8 max-lg:h-11 max-lg:w-11 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -503,7 +552,7 @@ export default function BudgetPlan({
                 aria-label="Increase exits"
                 disabled={exits >= 10}
                 onClick={() => setExits((v) => Math.min(10, v + 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
+                className="flex h-8 w-8 max-lg:h-11 max-lg:w-11 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:border-brand-line disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>

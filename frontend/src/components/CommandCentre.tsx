@@ -37,6 +37,7 @@ import {
   Tooltip,
 } from "@/components/ui";
 import { useChartColors } from "@/lib/theme";
+import { useIsMobile } from "@/lib/useIsMobile";
 import type {
   DashboardResponse,
   DepartmentData,
@@ -162,6 +163,7 @@ export default function CommandCentre({
 }: CommandCentreProps) {
   const { summary, departments } = dashboard;
   const chartColors = useChartColors();
+  const isMobile = useIsMobile();
   const [activeCell, setActiveCell] = useState<ActiveCellDetail | null>(null);
 
   const worstDept = useMemo(() => {
@@ -403,7 +405,7 @@ export default function CommandCentre({
             </div>
           </div>
 
-          <div className="h-[280px] w-full sm:h-[300px]">
+          <div className="h-[280px] max-sm:h-[220px] w-full sm:h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={orgSeries}
@@ -433,12 +435,14 @@ export default function CommandCentre({
                   stroke={chartColors.axis}
                   tick={{ fill: chartColors.axis, fontSize: 12 }}
                   tickLine={false}
+                  interval={isMobile ? 2 : undefined}
                 />
                 <YAxis
                   stroke={chartColors.axis}
                   tick={{ fill: chartColors.axis, fontSize: 12 }}
                   tickLine={false}
                   domain={["auto", "auto"]}
+                  width={isMobile ? 36 : undefined}
                 />
                 <RechartsTooltip
                   content={
@@ -609,7 +613,55 @@ export default function CommandCentre({
             </div>
           </div>
 
-          <div className="overflow-x-auto pb-1">
+          {/* Mobile Card View (< md) */}
+          <div className="space-y-3 md:hidden">
+            {departments.map((dept) => (
+              <div
+                key={`mob-${dept.department}`}
+                className="rounded-xl border border-line bg-surface-2 p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onSelectDepartment(dept.department)}
+                      className="text-left text-sm font-bold text-ink hover:text-brand-strong cursor-pointer"
+                    >
+                      {dept.department}
+                    </button>
+                    <div className="text-[11px] text-muted">
+                      {dept.metrics.current} people · Data: {dept.data_confidence}
+                    </div>
+                  </div>
+                  <StatusBadge status={dept.overall_status} />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["performance", "skills", "attrition", "headcount"] as const).map((key) => {
+                    const meta = getSignalMeta(dept, key);
+                    const labelMap = {
+                      performance: "Perf",
+                      skills: "Skills",
+                      attrition: "Attrition",
+                      headcount: "Headcount",
+                    } as const;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveCell({ dept, ...meta })}
+                        className="flex items-center justify-between rounded-lg border border-line bg-surface px-2.5 py-2 text-left text-xs min-h-[44px] cursor-pointer"
+                      >
+                        <span className="text-[11px] text-muted">{labelMap[key]}</span>
+                        <span className="font-bold text-ink">{meta.figure}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto pb-1">
             <div className="min-w-[660px]">
               <div className="mb-2 grid grid-cols-[1.5fr_repeat(5,minmax(0,1fr))] gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
                 <div className="px-1.5 py-1">Department</div>

@@ -59,7 +59,7 @@ export default function LocalAiToggle({
     <div>
       <div
         title={statusLabel}
-        className="flex h-10 items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3"
+        className="flex h-10 max-lg:h-11 items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3"
       >
         <div className="flex items-center gap-2">
           <span

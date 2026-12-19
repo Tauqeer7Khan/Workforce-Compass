@@ -31,6 +31,7 @@ import {
 } from "@/components/ui";
 import { getHeadcountStatus } from "@/lib/thresholds";
 import { useChartColors } from "@/lib/theme";
+import { useIsMobile } from "@/lib/useIsMobile";
 import type { DepartmentData, HealthStatus } from "@/lib/types";
 
 interface WorkforceForecastProps {
@@ -55,6 +56,7 @@ export default function WorkforceForecast({
   onGoToReview,
 }: WorkforceForecastProps) {
   const chartColors = useChartColors();
+  const isMobile = useIsMobile();
   const dept =
     departments.find((d) => d.department === selectedDeptName) ?? departments[0];
 
@@ -174,7 +176,7 @@ export default function WorkforceForecast({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap max-md:flex-nowrap max-md:overflow-x-auto max-md:snap-x items-center gap-2">
           {departments.map((d) => {
             const active = d.department === dept.department;
             return (
@@ -182,7 +184,7 @@ export default function WorkforceForecast({
                 key={d.department}
                 type="button"
                 onClick={() => onSelectDept(d.department)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 max-md:shrink-0 max-md:snap-start max-md:min-h-[44px] text-xs font-semibold transition-all cursor-pointer ${
                   active
                     ? "bg-orange-600 text-white shadow-sm"
                     : "bg-surface-2 text-body hover:bg-line hover:text-ink"
@@ -418,7 +420,7 @@ export default function WorkforceForecast({
             </div>
           </div>
 
-          <div className="h-[300px] w-full">
+          <div className="h-[300px] max-sm:h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={connectedSeries}
@@ -434,12 +436,14 @@ export default function WorkforceForecast({
                   stroke={chartColors.axis}
                   tick={{ fill: chartColors.axis, fontSize: 12 }}
                   tickLine={false}
+                  interval={isMobile ? 2 : undefined}
                 />
                 <YAxis
                   stroke={chartColors.axis}
                   tick={{ fill: chartColors.axis, fontSize: 12 }}
                   tickLine={false}
                   domain={["auto", "auto"]}
+                  width={isMobile ? 36 : undefined}
                 />
                 <RechartsTooltip
                   content={
@@ -605,7 +609,51 @@ export default function WorkforceForecast({
           </p>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (< md) */}
+        <div className="space-y-3 p-4 md:hidden">
+          {sortedDepts.map((d) => {
+            const selected = d.department === dept.department;
+            return (
+              <button
+                key={`mob-fc-${d.department}`}
+                type="button"
+                onClick={() => onSelectDept(d.department)}
+                className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                  selected
+                    ? "border-brand-line bg-brand-soft"
+                    : "border-line bg-surface-2"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-ink">{d.department}</span>
+                  <StatusBadge status={d.overall_status} />
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <div className="text-[11px] text-muted">Current / Req</div>
+                    <div className="font-semibold text-ink">
+                      {d.metrics.current} / {d.metrics.required}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted">Hiring gap</div>
+                    <div className="font-bold text-ink">
+                      {d.metrics.hiring_gap > 0 ? `+${d.metrics.hiring_gap}` : "0"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted">Trend (R²)</div>
+                    <div className="font-semibold text-brand-strong">
+                      {d.ml_forecast.trend_projected_headcount} ({(d.ml_forecast.r2_confidence * 100).toFixed(0)}%)
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-muted">

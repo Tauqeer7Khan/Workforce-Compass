@@ -153,7 +153,7 @@ export default function AskCompassDrawer({
             <button
               type="submit"
               disabled={isAsking || !input.trim()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 max-lg:min-h-[44px] text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-40 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
               <span>Send</span>
@@ -184,7 +184,7 @@ export default function AskCompassDrawer({
                 type="button"
                 disabled={isAsking}
                 onClick={() => void submitQuestion(p.query)}
-                className="rounded-xl border border-line bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-body transition hover:border-brand-line hover:bg-brand-soft hover:text-brand-strong disabled:opacity-50 cursor-pointer"
+                className="rounded-xl border border-line bg-surface-2 px-2.5 py-1.5 max-lg:min-h-[44px] text-xs font-medium text-body transition hover:border-brand-line hover:bg-brand-soft hover:text-brand-strong disabled:opacity-50 cursor-pointer"
               >
                 {p.label}
               </button>
@@ -194,7 +194,7 @@ export default function AskCompassDrawer({
                 type="button"
                 disabled={isAsking}
                 onClick={() => void submitQuestion("How is Sales performing?")}
-                className="rounded-xl border border-critical-border bg-critical-bg px-2.5 py-1.5 text-xs font-medium text-critical-fg transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                className="rounded-xl border border-critical-border bg-critical-bg px-2.5 py-1.5 max-lg:min-h-[44px] text-xs font-medium text-critical-fg transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 How is Sales performing? (Test RBAC)
               </button>

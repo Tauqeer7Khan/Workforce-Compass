@@ -94,6 +94,8 @@ function WorkforceCompassShell() {
 
   const [aiDrawerOpen, setAiDrawerOpen] = useState<boolean>(false);
   const [pendingQuestion, setPendingQuestion] = useState<string>("");
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const hamburgerRef = useRef<HTMLButtonElement | null>(null);
 
   const loadData = useCallback(
     async (targetRole: RoleType, attempt = 0) => {
@@ -153,6 +155,62 @@ function WorkforceCompassShell() {
     }, 5000);
     return () => clearTimeout(retryTimer);
   }, [wakingUp, wakeAttempt, role, loadData]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isSmall = window.innerWidth < 1024;
+    if (isSmall && (mobileSidebarOpen || aiDrawerOpen)) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [mobileSidebarOpen, aiDrawerOpen]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !mobileSidebarOpen) return;
+    if (window.innerWidth >= 1024) return;
+    const sidebar = sidebarRef.current;
+    const focusTimer = setTimeout(() => {
+      if (!sidebar) return;
+      const focusables = sidebar.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length > 0) focusables[0].focus();
+    }, 20);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMobileSidebarOpen(false);
+        hamburgerRef.current?.focus();
+        return;
+      }
+      if (e.key === "Tab" && sidebar) {
+        const focusables = Array.from(
+          sidebar.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileSidebarOpen]);
 
   const handleSelectDepartment = (deptName: string) => {
     setSelectedDepartment(deptName);
@@ -232,7 +290,9 @@ function WorkforceCompassShell() {
 
       {/* Fixed 272px Left Executive Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[272px] max-w-[272px] flex-col justify-between border-r border-line bg-surface transition-transform duration-200 ease-out lg:translate-x-0 ${
+        id="mobile-sidebar"
+        ref={sidebarRef}
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen max-lg:h-dvh w-[272px] max-w-[272px] max-lg:w-[min(272px,85vw)] flex-col justify-between border-r border-line bg-surface transition-transform duration-200 ease-out lg:translate-x-0 ${
           mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -249,9 +309,12 @@ function WorkforceCompassShell() {
             </div>
             <button
               type="button"
-              onClick={() => setMobileSidebarOpen(false)}
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                hamburgerRef.current?.focus();
+              }}
               aria-label="Close navigation"
-              className="rounded-lg p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink lg:hidden cursor-pointer"
+              className="rounded-lg p-1.5 max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center text-muted transition-colors hover:bg-surface-2 hover:text-ink lg:hidden cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -273,7 +336,7 @@ function WorkforceCompassShell() {
                     setActiveTab(item.id);
                     setMobileSidebarOpen(false);
                   }}
-                  className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm leading-tight transition-all duration-150 cursor-pointer ${
+                  className={`flex min-h-[42px] max-lg:min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm leading-tight transition-all duration-150 cursor-pointer ${
                     active
                       ? "bg-orange-600 font-semibold text-white shadow-sm shadow-orange-600/20"
                       : "font-medium text-body hover:bg-surface-2 hover:text-ink"
@@ -305,8 +368,8 @@ function WorkforceCompassShell() {
         </div>
 
         {/* Sidebar Footer: Compact Dark Mode Row + 3-Option RBAC Role Switcher */}
-        <div className="space-y-2.5 border-t border-line p-4">
-          <div className="flex h-10 items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3">
+        <div className="shrink-0 space-y-2.5 border-t border-line p-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="flex h-10 max-lg:h-11 items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3">
             <span className="flex items-center gap-2 text-sm font-medium text-ink">
               <Moon className="h-4 w-4 text-muted" />
               <span>Dark mode</span>
@@ -319,7 +382,7 @@ function WorkforceCompassShell() {
           </div>
 
           <div className="rounded-xl border border-line bg-surface-2 p-2.5">
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <div className="mb-2 text-[10px] max-lg:text-[11px] font-semibold uppercase tracking-wider text-muted">
               RBAC Access Scope
             </div>
             <div className="grid grid-cols-3 gap-1 rounded-lg bg-line p-0.5">
@@ -330,7 +393,7 @@ function WorkforceCompassShell() {
                     key={opt.value}
                     type="button"
                     onClick={() => setRole(opt.value)}
-                    className={`rounded-md px-1.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                    className={`rounded-md px-1.5 py-1.5 max-lg:min-h-[44px] text-[11px] font-semibold transition cursor-pointer ${
                       active
                         ? "bg-surface text-brand-strong ring-1 ring-brand-line shadow-xs"
                         : "text-body hover:text-ink"
@@ -351,23 +414,31 @@ function WorkforceCompassShell() {
       {/* Main Workspace Wrapper */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[272px]">
         {/* Sticky 72px Executive Header */}
-        <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
-          <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md max-lg:pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 max-sm:gap-2 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
               <button
+                ref={hamburgerRef}
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-label="Open navigation"
-                className="rounded-xl border border-line p-2 text-body transition-colors hover:bg-surface-2 lg:hidden cursor-pointer"
+                aria-expanded={mobileSidebarOpen}
+                aria-controls="mobile-sidebar"
+                className="rounded-xl border border-line p-2 max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center text-body transition-colors hover:bg-surface-2 lg:hidden cursor-pointer"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-bold tracking-tight text-ink sm:text-xl">
-                  {activeTab === "command" && role !== "CEO"
-                    ? "Command Centre"
-                    : screenMeta.title}
-                </h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="truncate text-lg max-sm:text-base font-bold tracking-tight text-ink sm:text-xl">
+                    {activeTab === "command" && role !== "CEO"
+                      ? "Command Centre"
+                      : screenMeta.title}
+                  </h1>
+                  <span className="lg:hidden shrink-0 rounded-lg border border-line bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-brand-strong">
+                    {ROLE_OPTIONS.find((r) => r.value === role)?.label}
+                  </span>
+                </div>
                 <p className="hidden truncate text-xs text-muted sm:block">
                   {screenMeta.subtitle}
                 </p>
@@ -380,7 +451,7 @@ function WorkforceCompassShell() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={themeToggleLabel}
-                className="rounded-xl border border-line bg-surface p-2 text-body transition hover:border-brand-line hover:text-ink lg:hidden cursor-pointer"
+                className="rounded-xl border border-line bg-surface p-2 max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center text-body transition hover:border-brand-line hover:text-ink lg:hidden cursor-pointer"
               >
                 {theme === "dark" ? (
                   <Sun className="h-4 w-4 text-brand-strong" />
@@ -401,7 +472,7 @@ function WorkforceCompassShell() {
                 }}
                 title="Open Review & Validation Queue"
                 aria-label={`Review queue (${openFlagsCount} open flags)`}
-                className="relative inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-2 text-xs font-semibold text-body transition-all hover:border-brand-line hover:text-ink cursor-pointer"
+                className="relative inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-2 max-lg:min-h-[44px] text-xs font-semibold text-body transition-all hover:border-brand-line hover:text-ink cursor-pointer"
               >
                 <Bell className="h-4 w-4" />
                 <span>{openFlagsCount}</span>
@@ -417,10 +488,11 @@ function WorkforceCompassShell() {
                   setPendingQuestion("");
                   setAiDrawerOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-base font-semibold text-white shadow-sm shadow-orange-600/20 transition-all hover:bg-orange-700 active:scale-[0.99] cursor-pointer"
+                aria-label="Ask Workforce Compass"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:justify-center max-sm:px-0 py-2 text-base font-semibold text-white shadow-sm shadow-orange-600/20 transition-all hover:bg-orange-700 active:scale-[0.99] cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>Ask Workforce Compass</span>
+                <span className="hidden sm:inline">Ask Workforce Compass</span>
               </button>
             </div>
           </div>
@@ -538,8 +610,8 @@ function WorkforceCompassShell() {
         </main>
 
         {/* Slim Exploratory Disclosure Footer */}
-        <footer className="border-t border-line bg-surface/80 py-3">
-          <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-muted sm:flex-row sm:px-6 lg:px-8">
+        <footer className="border-t border-line bg-surface/80 py-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-[11px] max-sm:text-center text-muted sm:flex-row sm:px-6 lg:px-8">
             <span>
               {dashboard?.disclaimer ??
                 "Illustrative synthetic data. Exploratory prototype — not a live Empulz capability."}

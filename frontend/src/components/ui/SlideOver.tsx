@@ -91,9 +91,9 @@ export default function SlideOver({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-50 flex h-full w-full ${maxWidthClass} flex-col border-l border-line bg-surface shadow-floating`}
+        className={`relative z-50 flex h-full max-sm:h-dvh w-full ${maxWidthClass} max-sm:max-w-full max-sm:border-l-0 flex-col border-l border-line bg-surface shadow-floating`}
       >
-        <div className="border-b border-line px-6 py-5">
+        <div className="border-b border-line px-6 py-5 max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:bg-surface max-sm:pt-[calc(1.25rem+env(safe-area-inset-top))]">
           <div className="flex items-start justify-between gap-3">
             <div>
               {tag && (
@@ -110,7 +110,7 @@ export default function SlideOver({
               type="button"
               onClick={onClose}
               aria-label="Close panel"
-              className="rounded-xl p-2 text-muted transition-colors hover:bg-surface-2 hover:text-ink cursor-pointer"
+              className="rounded-xl p-2 max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center text-muted transition-colors hover:bg-surface-2 hover:text-ink cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -121,7 +121,7 @@ export default function SlideOver({
         <div className="flex-1 overflow-y-auto p-6">{children}</div>
 
         {footer && (
-          <div className="border-t border-line bg-surface-2 p-5">{footer}</div>
+          <div className="border-t border-line bg-surface-2 p-5 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]">{footer}</div>
         )}
       </aside>
     </div>
