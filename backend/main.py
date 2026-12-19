@@ -72,7 +72,7 @@ ALLOWED_ORIGINS = sorted(
 
 DATA_DIR = BASE_DIR / "data"
 DISCLAIMER = (
-    "Illustrative synthetic data (seed=42). "
+    "Illustrative synthetic data. "
     "Exploratory prototype — not a live Empulz capability."
 )
 

@@ -5,6 +5,7 @@ Exploratory executive workforce intelligence prototype covering department healt
 ## Setup
 
 ### Backend
+
 ```bash
 cd backend
 python3 -m venv .venv
@@ -13,6 +14,7 @@ python3 -m venv .venv
 ```
 
 ### Frontend
+
 ```bash
 cd frontend
 npm install
@@ -33,12 +35,14 @@ Start both backend (`127.0.0.1:8000`) and frontend (`127.0.0.1:3000`):
 ## Environment Variables
 
 **`backend/.env`:**
+
 - `OLLAMA_BASE_URL=http://localhost:11434`
 - `OLLAMA_MODEL=qwen3.5:4b`
 - `OLLAMA_TIMEOUT_SECONDS=30`
 - `FRONTEND_ORIGIN=http://127.0.0.1:3000`
 
 **`frontend/.env.local`:**
+
 - `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`
 
 ## 4-Question Demo Script
@@ -50,4 +54,4 @@ Start both backend (`127.0.0.1:8000`) and frontend (`127.0.0.1:3000`):
 
 ## Disclaimer
 
-Illustrative synthetic data (`seed=42`). Exploratory prototype — not a live Empulz capability. Strictly department-level analytics and department-level cost planning only; excludes L&D, Payroll processing, individual compensation, Recruitment ATS execution, Vendor Management, and Employee Self-Service.
+Illustrative synthetic data. Exploratory prototype — not a live Empulz capability. Strictly department-level analytics and department-level cost planning only; excludes L&D, Payroll processing, individual compensation, Recruitment ATS execution, Vendor Management, and Employee Self-Service.

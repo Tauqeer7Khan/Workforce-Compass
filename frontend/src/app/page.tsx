@@ -542,7 +542,7 @@ function WorkforceCompassShell() {
           <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-muted sm:flex-row sm:px-6 lg:px-8">
             <span>
               {dashboard?.disclaimer ??
-                "Illustrative synthetic data (seed=42). Exploratory prototype — not a live Empulz capability."}
+                "Illustrative synthetic data. Exploratory prototype — not a live Empulz capability."}
             </span>
             <span>
               Local AI Only (Ollama) · Strictly Department-Level Analytics
